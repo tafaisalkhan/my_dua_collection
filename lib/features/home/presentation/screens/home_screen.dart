@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/audio/audio_playback_coordinator.dart';
+import '../../../../core/ads/ad_service.dart';
 import '../../../../core/database/app_database.dart' as database;
 import '../../../../core/theme/app_colors.dart';
 import '../../../categories/presentation/controllers/category_controller.dart';
@@ -207,7 +208,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ],
                   ),
                 ),
-                if (!adsRemoved)
+                if (!adsRemoved && !AdService.adsTemporarilySuspended)
                   OutlinedButton.icon(
                     onPressed: () => context.go('/settings'),
                     icon: const Icon(Icons.hide_source_outlined, size: 17),

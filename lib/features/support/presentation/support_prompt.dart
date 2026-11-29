@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../settings/presentation/controllers/ad_entitlement_controller.dart';
+import '../../../core/ads/ad_service.dart';
 
 enum SupportPromptAction { rate, share, coffee, noAds }
 
@@ -21,6 +22,9 @@ Future<void> showRandomSupportPrompt(
 ) async {
   final actions = SupportPromptAction.values.toList();
   if (ref.read(adsRemovedProvider)) actions.remove(SupportPromptAction.noAds);
+  if (AdService.adsTemporarilySuspended) {
+    actions.remove(SupportPromptAction.noAds);
+  }
   if (!context.mounted || actions.isEmpty) return;
   await showDialog<void>(
     context: context,

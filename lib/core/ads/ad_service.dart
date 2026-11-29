@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../audio/audio_playback_coordinator.dart';
@@ -20,7 +21,12 @@ class AdService {
   static const removeAdsProductId = 'remove_ads';
   // AdMob account suspension safety switch. Keep every ad format disabled
   // until serving is restored and this is deliberately changed to false.
-  static const adsTemporarilySuspended = true;
+  // Keep production serving disabled during the suspension, while allowing
+  // Google's official test units in debug builds for safe verification.
+  static bool get adsTemporarilySuspended => kReleaseMode;
+
+  static const _minimumInterstitialInterval = Duration(seconds: 120);
+  static const _maximumInterstitialsPerHour = 10;
 
   final _random = Random();
   InterstitialAd? _interstitial;
@@ -31,6 +37,8 @@ class AdService {
   bool _firstInterstitialShown = false;
   int _interactions = 0;
   int _nextAt = 5;
+  DateTime? _lastInterstitialAt;
+  final List<DateTime> _interstitialHistory = <DateTime>[];
 
   Future<void> initialize() async {
     if (adsTemporarilySuspended) {
@@ -66,6 +74,15 @@ class AdService {
 
   void _showInterstitial() async {
     if (!_adsEnabled || _showing) return;
+    final now = DateTime.now();
+    if (_lastInterstitialAt != null &&
+        now.difference(_lastInterstitialAt!) < _minimumInterstitialInterval) {
+      return;
+    }
+    _interstitialHistory.removeWhere(
+      (shownAt) => now.difference(shownAt) >= const Duration(hours: 1),
+    );
+    if (_interstitialHistory.length >= _maximumInterstitialsPerHour) return;
     final ad = _interstitial;
     if (ad == null) {
       _load();
@@ -74,6 +91,8 @@ class AdService {
     _interstitial = null;
     _showing = true;
     _firstInterstitialShown = true;
+    _lastInterstitialAt = now;
+    _interstitialHistory.add(now);
     await AudioPlaybackCoordinator.instance.stopAll();
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {

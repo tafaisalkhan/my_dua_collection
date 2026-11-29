@@ -1,11 +1,17 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_update/in_app_update.dart';
 
 Future<bool> showPlayUpdatePrompt(BuildContext context) async {
+  if (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')) return false;
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
   try {
-    final info = await InAppUpdate.checkForUpdate();
+    final info = await InAppUpdate.checkForUpdate().timeout(
+      const Duration(seconds: 3),
+    );
     if (info.updateAvailability != UpdateAvailability.updateAvailable ||
         !context.mounted) {
       return false;
