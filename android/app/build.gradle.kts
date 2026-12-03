@@ -33,6 +33,11 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["admobAppId"] =
+            project.findProperty("ADMOB_APP_ID")?.toString()
+                ?: System.getenv("ADMOB_APP_ID")
+                ?: ""
+        manifestPlaceholders["appLabel"] = "Favorite Dua"
     }
 
     signingConfigs {
@@ -46,10 +51,18 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            manifestPlaceholders["appLabel"] = "Favorite Dua"
+            // Google's official sample app ID keeps local/debug builds from
+            // crashing when a production ADMOB_APP_ID is not supplied.
+            manifestPlaceholders["admobAppId"] =
+                "ca-app-pub-3940256099942544~3347511713"
         }
         release {
+            manifestPlaceholders["admobAppId"] =
+                project.findProperty("ADMOB_APP_ID")?.toString()
+                    ?: System.getenv("ADMOB_APP_ID")
+                    ?: ""
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             isShrinkResources = false
@@ -66,11 +79,6 @@ android {
         abi { enableSplit = false }
     }
 
-    packaging {
-        jniLibs {
-            useLegacyPackaging = true
-        }
-    }
 }
 
 dependencies {
@@ -87,8 +95,3 @@ flutter {
     source = "../.."
 }
 
-tasks.configureEach {
-    if (name.contains("strip", ignoreCase = true) && name.contains("DebugSymbols", ignoreCase = true)) {
-        enabled = false
-    }
-}

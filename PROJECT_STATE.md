@@ -436,3 +436,26 @@ otification, so they intentionally did not launch voice playback. Users must sel
 
 - Incremented Flutter build number from `1` to `2` (`version: 1.0.0+2`) because Google Play rejects reusing an already-uploaded version code.
 - The Android `versionCode` remains sourced from `flutter.versionCode`; the next release AAB will therefore use version code 2.
+
+## 2026-12-03 — Local and Supabase backup formats
+
+- Local download/share now creates an uncompressed TAR-based `.bin` backup; the local picker accepts `.bin` only.
+- Supabase upload creates an actual compressed ZIP and stores it as `<user-id>/favorite_dua/latest.zip`.
+- Supabase restore explicitly decodes the downloaded object as ZIP, validates safe paths and the database, stages the data, and applies it during the next startup.
+- Local and cloud formats are intentionally separate: ZIP is reserved for Supabase.
+- Production package identity is retained for Google Play testing; no `.testing` application ID is configured.
+- Verification is pending. Before Play upload, test cloud upload, mutate local data, restore, restart, and confirm database plus attachments.
+- Secure debug runs must use `scripts/run_secure_debug.ps1 -DeviceId <id>` so Supabase and Google configuration is not accidentally omitted. It reads the existing secrets backup and never embeds the values in source control.
+
+## 2026-12-03 — Cloud Plus Play release 1.3.12+48
+
+- Added Google/Supabase Cloud Plus with monthly/yearly Play subscription IDs,
+  the configured VIP account, manual upload/restore, and fresh-install overwrite
+  protection.
+- Added Android WorkManager scheduling around local midnight with network
+  constraint and same-day catch-up when the app opens.
+- Production builds omit `CLOUD_BACKUP_TEST_BYPASS`; test bypass is opt-in only.
+- Production AdMob configuration is supplied at build time; release builds do
+  not fall back to test ads and simply show no ad when inventory is unavailable.
+- Google Play signing SHA-1 fingerprints must be registered as Android OAuth
+  clients in Google Cloud in addition to the local upload-key fingerprint.

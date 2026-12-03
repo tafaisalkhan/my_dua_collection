@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../core/ads/ad_service.dart';
-import '../../features/settings/presentation/controllers/ad_entitlement_controller.dart';
+import '../../features/subscription/presentation/controllers/cloud_plus_controller.dart';
 
 class AppBannerAd extends ConsumerStatefulWidget {
   const AppBannerAd({super.key});
@@ -45,7 +45,7 @@ class _AppBannerAdState extends ConsumerState<AppBannerAd> {
   @override
   Widget build(BuildContext context) {
     if (AdService.adsTemporarilySuspended ||
-        !ref.watch(shouldShowAdsProvider) ||
+        ref.watch(cloudAdsRemovedProvider) ||
         !_loaded ||
         _ad == null) {
       return const SizedBox.shrink();

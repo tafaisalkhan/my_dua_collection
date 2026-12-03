@@ -16,7 +16,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../categories/presentation/controllers/category_controller.dart';
 import '../../../dua/domain/entities/dua.dart';
 import '../../../dua/presentation/controllers/dua_controller.dart';
-import '../../../settings/presentation/controllers/ad_entitlement_controller.dart';
+import '../../../subscription/presentation/controllers/cloud_plus_controller.dart';
 import '../../../settings/presentation/controllers/reminder_controller.dart';
 import '../../../recitation/data/daily_recitation_log.dart';
 import '../../../support/presentation/support_prompt.dart';
@@ -175,7 +175,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget build(BuildContext context) {
     final categories = ref.watch(categoriesProvider);
     final duas = ref.watch(duasProvider);
-    final adsRemoved = ref.watch(adsRemovedProvider);
+    final adsRemoved = ref.watch(cloudAdsRemovedProvider);
     final recitation = ref.watch(dailyRecitationProvider);
     ref.watch(reminderControllerProvider);
     final colors = Theme.of(context).colorScheme;
@@ -212,7 +212,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   OutlinedButton.icon(
                     onPressed: () => context.go('/settings'),
                     icon: const Icon(Icons.hide_source_outlined, size: 17),
-                    label: const Text('Remove Ads'),
+                    label: const Text('Cloud Plus'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gold,
                       side: const BorderSide(color: AppColors.gold),

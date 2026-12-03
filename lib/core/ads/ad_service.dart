@@ -10,20 +10,14 @@ class AdService {
   AdService._();
   static final instance = AdService._();
 
-  static const androidInterstitial = String.fromEnvironment(
+  static const _productionInterstitial = String.fromEnvironment(
     'ADMOB_INTERSTITIAL_ID',
-    defaultValue: 'ca-app-pub-3940256099942544/1033173712',
   );
-  static const androidBanner = String.fromEnvironment(
-    'ADMOB_BANNER_ID',
-    defaultValue: 'ca-app-pub-3940256099942544/6300978111',
-  );
-  static const removeAdsProductId = 'remove_ads';
-  // AdMob account suspension safety switch. Keep every ad format disabled
-  // until serving is restored and this is deliberately changed to false.
-  // Keep production serving disabled during the suspension, while allowing
-  // Google's official test units in debug builds for safe verification.
-  static bool get adsTemporarilySuspended => kReleaseMode;
+  static const _productionBanner = String.fromEnvironment('ADMOB_BANNER_ID');
+  static String get androidInterstitial => _productionInterstitial;
+  static String get androidBanner => _productionBanner;
+  static bool get adsTemporarilySuspended =>
+      androidInterstitial.isEmpty || androidBanner.isEmpty;
 
   static const _minimumInterstitialInterval = Duration(seconds: 120);
   static const _maximumInterstitialsPerHour = 10;

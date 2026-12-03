@@ -7,7 +7,8 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../settings/presentation/controllers/ad_entitlement_controller.dart';
+import '../../subscription/domain/cloud_plus_service.dart';
+import '../../subscription/presentation/controllers/cloud_plus_controller.dart';
 import '../../../core/ads/ad_service.dart';
 
 enum SupportPromptAction { rate, share, coffee, noAds }
@@ -21,7 +22,8 @@ Future<void> showRandomSupportPrompt(
   WidgetRef ref,
 ) async {
   final actions = SupportPromptAction.values.toList();
-  if (ref.read(adsRemovedProvider)) actions.remove(SupportPromptAction.noAds);
+  if (ref.read(cloudAdsRemovedProvider))
+    actions.remove(SupportPromptAction.noAds);
   if (AdService.adsTemporarilySuspended) {
     actions.remove(SupportPromptAction.noAds);
   }
@@ -151,7 +153,9 @@ class _SupportPromptDialogState extends ConsumerState<_SupportPromptDialog> {
           );
           if (!started) _setMessage('Google Play could not open checkout.');
         case SupportPromptAction.noAds:
-          await ref.read(removeAdsPurchaseProvider.notifier).buy();
+          await ref
+              .read(cloudPlusProvider.notifier)
+              .buy(CloudPlusService.monthlyProductId);
           if (mounted) setState(() => _working = false);
       }
     } catch (_) {
@@ -169,7 +173,7 @@ class _SupportPromptDialogState extends ConsumerState<_SupportPromptDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final removeAds = ref.watch(removeAdsPurchaseProvider);
+    final cloudPlus = ref.watch(cloudPlusProvider);
     final action = widget.action;
     final icon = switch (action) {
       SupportPromptAction.rate => Icons.star_rounded,
@@ -191,25 +195,26 @@ class _SupportPromptDialogState extends ConsumerState<_SupportPromptDialog> {
       SupportPromptAction.coffee =>
         'Support continued development with an optional one-time coffee purchase.',
       SupportPromptAction.noAds =>
-        'Remove advertising permanently with a one-time Google Play purchase.',
+        'Cloud Plus removes ads and adds private automatic cloud backup.',
     };
     final price = action == SupportPromptAction.coffee
         ? _coffee?.price ?? r'$1.99'
-        : removeAds.product?.price ?? r'$4.99';
+        : cloudPlus.products[CloudPlusService.monthlyProductId]?.price ??
+              r'$0.99';
     final label = switch (action) {
       SupportPromptAction.rate => 'Rate on Google Play',
       SupportPromptAction.share => 'Share Favorite Dua',
       SupportPromptAction.coffee => 'Buy a coffee · $price',
-      SupportPromptAction.noAds => 'Remove Ads · $price',
+      SupportPromptAction.noAds => 'Cloud Plus · $price/month',
     };
     final unavailable = action == SupportPromptAction.coffee && _coffee == null;
     final busy =
         _working ||
         _checking ||
-        (action == SupportPromptAction.noAds && removeAds.purchasePending);
+        (action == SupportPromptAction.noAds && cloudPlus.loading);
     final statusMessage =
         _message ??
-        (action == SupportPromptAction.noAds ? removeAds.message : null);
+        (action == SupportPromptAction.noAds ? cloudPlus.message : null);
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
