@@ -44,22 +44,29 @@ class _AppBannerAdState extends ConsumerState<AppBannerAd> {
 
   @override
   Widget build(BuildContext context) {
-    if (AdService.adsTemporarilySuspended ||
-        ref.watch(cloudAdsRemovedProvider) ||
-        !_loaded ||
-        _ad == null) {
-      return const SizedBox.shrink();
-    }
-    return SizedBox(
-      width: double.infinity,
-      height: _ad!.size.height.toDouble(),
-      child: Center(
-        child: SizedBox(
-          width: _ad!.size.width.toDouble(),
+    final cloudRemoved = ref.watch(cloudAdsRemovedProvider);
+    return ValueListenableBuilder<bool>(
+      valueListenable: AdService.instance.adFreeNotifier,
+      builder: (context, isAdFree, _) {
+        if (AdService.adsTemporarilySuspended ||
+            cloudRemoved ||
+            isAdFree ||
+            !_loaded ||
+            _ad == null) {
+          return const SizedBox.shrink();
+        }
+        return SizedBox(
+          width: double.infinity,
           height: _ad!.size.height.toDouble(),
-          child: AdWidget(ad: _ad!),
-        ),
-      ),
+          child: Center(
+            child: SizedBox(
+              width: _ad!.size.width.toDouble(),
+              height: _ad!.size.height.toDouble(),
+              child: AdWidget(ad: _ad!),
+            ),
+          ),
+        );
+      },
     );
   }
 }

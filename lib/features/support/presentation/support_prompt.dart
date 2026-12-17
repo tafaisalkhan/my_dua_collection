@@ -21,12 +21,36 @@ Future<void> showRandomSupportPrompt(
   BuildContext context,
   WidgetRef ref,
 ) async {
-  final actions = SupportPromptAction.values.toList();
-  if (ref.read(cloudAdsRemovedProvider))
-    actions.remove(SupportPromptAction.noAds);
-  if (AdService.adsTemporarilySuspended) {
-    actions.remove(SupportPromptAction.noAds);
+  if (!context.mounted) return;
+  if (await AdService.instance.consumeStreakAdFreeNotice()) {
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.celebration_rounded, size: 42),
+        title: const Text('4-Day Streak Reward!', textAlign: TextAlign.center),
+        content: const Text(
+          'You opened Favorite Dua 4 days in a row. Enjoy 24 hours of ad-free reading!',
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Awesome!'),
+          ),
+        ],
+      ),
+    );
+    return;
   }
+
+  final actions = <SupportPromptAction>[
+    if (!AdService.instance.appRated) SupportPromptAction.rate,
+    if (!AdService.instance.coffeePurchased) SupportPromptAction.coffee,
+    if (!ref.read(cloudAdsRemovedProvider) && !AdService.adsTemporarilySuspended)
+      SupportPromptAction.noAds,
+  ];
   if (!context.mounted || actions.isEmpty) return;
   await showDialog<void>(
     context: context,
@@ -97,7 +121,9 @@ class _SupportPromptDialogState extends ConsumerState<_SupportPromptDialog> {
         await _billing.completePurchase(purchase);
       }
       if (!mounted) return;
-      if (purchase.status == PurchaseStatus.purchased) {
+      if (purchase.status == PurchaseStatus.purchased ||
+          purchase.status == PurchaseStatus.restored) {
+        await AdService.instance.markCoffeePurchased();
         setState(() {
           _working = false;
           _message = 'Thank you for supporting Favorite Dua!';
@@ -126,6 +152,7 @@ class _SupportPromptDialogState extends ConsumerState<_SupportPromptDialog> {
     try {
       switch (widget.action) {
         case SupportPromptAction.rate:
+          await AdService.instance.markAppRated();
           final market = Uri.parse('market://details?id=$_packageName');
           if (!await launchUrl(market, mode: LaunchMode.externalApplication)) {
             await launchUrl(

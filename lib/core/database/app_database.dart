@@ -272,6 +272,12 @@ LazyDatabase _open() => LazyDatabase(() async {
   await d.create(recursive: true);
   return NativeDatabase.createInBackground(
     File(p.join(d.path, 'favorite_dua.sqlite')),
+    setup: (rawDb) {
+      rawDb.execute('PRAGMA journal_mode = WAL;');
+      rawDb.execute('PRAGMA busy_timeout = 10000;');
+      rawDb.execute('PRAGMA synchronous = NORMAL;');
+      rawDb.execute('PRAGMA foreign_keys = ON;');
+    },
   );
 });
 final appDatabaseProvider = Provider<AppDatabase>((r) {

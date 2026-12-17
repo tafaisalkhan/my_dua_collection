@@ -12,7 +12,9 @@ Future<bool> showPlayUpdatePrompt(BuildContext context) async {
     final info = await InAppUpdate.checkForUpdate().timeout(
       const Duration(seconds: 3),
     );
-    if (info.updateAvailability != UpdateAvailability.updateAvailable ||
+    if ((info.updateAvailability != UpdateAvailability.updateAvailable &&
+            info.updateAvailability !=
+                UpdateAvailability.developerTriggeredUpdateInProgress) ||
         !context.mounted) {
       return false;
     }

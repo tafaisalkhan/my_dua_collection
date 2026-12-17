@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/ads/ad_service.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/theme/font_scale_provider.dart';
 import '../controllers/reminder_controller.dart';
@@ -29,6 +30,57 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           const AccountCloudCard(),
+          ValueListenableBuilder<bool>(
+            valueListenable: AdService.instance.rewardedReadyNotifier,
+            builder: (context, rewardedReady, _) {
+              return ValueListenableBuilder<bool>(
+                valueListenable: AdService.instance.adFreeNotifier,
+                builder: (context, isAdFree, _) {
+                  if (!rewardedReady || isAdFree) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Card(
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.play_circle_filled_rounded,
+                          color: Colors.amber,
+                        ),
+                        title: const Text(
+                          'Watch Ad · 24 Hours Ad-Free',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: const Text(
+                          'Enjoy 24 hours of uninterrupted ad-free reading',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () =>
+                            AdService.instance.showRewardedAdFor24hAdFree(context),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: AdService.instance.privacyOptionsRequiredNotifier,
+            builder: (context, required, _) {
+              if (!required) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.privacy_tip_rounded),
+                    title: const Text('Ad Privacy Options'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: AdService.instance.showPrivacyOptionsForm,
+                  ),
+                ),
+              );
+            },
+          ),
           const SizedBox(height: 24),
           Text(
             'Dua Bundles',
