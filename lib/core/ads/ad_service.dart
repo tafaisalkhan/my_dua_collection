@@ -80,6 +80,7 @@ class AdService {
   int _streakDays = 0;
   String _lastOpenDate = '';
   int _adFreeUntilUnix = 0;
+  bool _sessionAdFree = false;
   bool _pendingStreakNotice = false;
 
   static int _nowUnix() => DateTime.now().millisecondsSinceEpoch ~/ 1000;
@@ -93,7 +94,8 @@ class AdService {
   bool get appRated => _appRated;
   bool get coffeePurchased => _coffeePurchased;
   int get streakDays => _streakDays;
-  bool get isStreakOrRewardAdFree => _adFreeUntilUnix > _nowUnix();
+  bool get isStreakOrRewardAdFree =>
+      _sessionAdFree || _adFreeUntilUnix > _nowUnix();
   bool get isAdFree => !_adsEnabled || isStreakOrRewardAdFree;
   bool get isRewardedReady => rewardedReadyNotifier.value;
 
@@ -368,12 +370,11 @@ class AdService {
 
   Future<void> _grant24HoursAdFree() async {
     final now = _nowUnix();
-    _adFreeUntilUnix = max(_adFreeUntilUnix, now) + 86400;
+    _sessionAdFree = true;
     _lastRewardedUnix = now;
     _interstitial?.dispose();
     _interstitial = null;
     adFreeNotifier.value = isAdFree;
-    await _prefs?.setInt(_prefAdFreeUntilUnix, _adFreeUntilUnix);
     await _prefs?.setInt(_prefLastRewardedUnix, _lastRewardedUnix);
   }
 
@@ -404,7 +405,7 @@ class AdService {
         await _grant24HoursAdFree();
         messenger?.showSnackBar(
           const SnackBar(
-            content: Text('24 hours of ad-free reading unlocked!'),
+            content: Text('Ad-free reading unlocked for this session!'),
           ),
         );
       },
