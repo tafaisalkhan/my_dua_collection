@@ -9,12 +9,7 @@ class AppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Column(
-      children: [
-        const AppBannerAd(),
-        Expanded(child: navigationShell),
-      ],
-    ),
+    body: navigationShell,
     bottomNavigationBar: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
